@@ -1,0 +1,24 @@
+stages:
+  validate:
+    cmd: python validate_data.py ${pipeline.data_version}
+    deps:
+      - validate_data.py
+    outs:
+      - data/${pipeline.data_version}/dq_report.json
+
+  check_drift:
+    cmd: python check_drift.py ${pipeline.reference_version} ${pipeline.data_version}
+    deps:
+      - check_drift.py
+      - data/${pipeline.data_version}/dq_report.json
+    outs:
+      - data/${pipeline.data_version}/drift_report.json
+
+  train:
+    cmd: python train_pipeline2.py ${pipeline.data_version} ${pipeline.model_version}
+    deps:
+      - train_pipeline2.py
+      - data/${pipeline.data_version}/drift_report.json
+    outs:
+      - artifacts:
+          persist: true
